@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aapka AI Teacher</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖍️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1E2B24;
+    --bg-2:#182420;
+    --panel:#24352C;
+    --panel-2:#2A3D33;
+    --chalk-white:#F5F2E9;
+    --chalk-yellow:#E8C468;
+    --chalk-coral:#E8927C;
+    --paper:#FBF7ED;
+    --paper-ink:#2B2B28;
+    --muted:#9FB3A8;
+    --border:rgba(245,242,233,0.14);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(rgba(245,242,233,0.035) 1px, transparent 1px) 0 0/22px 22px,
+      radial-gradient(rgba(245,242,233,0.02) 1px, transparent 1px) 11px 11px/22px 22px,
+      linear-gradient(180deg,var(--bg),var(--bg-2));
+    color:var(--chalk-white);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:720px;
+    margin:0 auto;
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    background:rgba(0,0,0,0.06);
+  }
+  /* ---------- Header ---------- */
+  .app-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:16px 18px 14px;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{font-size:26px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3));}
+  .brand h1{
+    font-family:'Kalam',cursive;
+    font-size:22px;
+    margin:0;
+    display:inline-block;
+    border-bottom:3px dashed rgba(245,242,233,0.35);
+    padding-bottom:2px;
+  }
+  .tagline{margin:4px 0 0;font-size:12.5px;color:var(--muted);}
+  .header-actions{display:flex;gap:6px;flex-shrink:0;}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--border);
+    background:rgba(245,242,233,0.04);
+    color:var(--chalk-white);
+    font-size:16px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s,transform .15s;
+  }
+  .icon-btn:hover{background:rgba(245,242,233,0.1);}
+  .icon-btn:active{transform:scale(0.94);}
+  .icon-btn.small{width:32px;height:32px;font-size:14px;}
+  .icon-btn:focus-visible,.primary-btn:focus-visible,.chip:focus-visible,.send-btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+    outline:2px solid var(--chalk-yellow);outline-offset:2px;
+  }
+
+  /* ---------- Chat area ---------- */
+  .chat-area{
+    flex:1;
+    overflow-y:auto;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+  }
+  .msg{display:flex;gap:10px;align-items:flex-start;margin-bottom:18px;max-width:100%;
+    animation:rise .25s ease-out;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  @media (prefers-reduced-motion:reduce){.msg{animation:none;}}
+  .msg.student{flex-direction:row-reverse;}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:17px;
+  }
+  .msg.teacher .avatar{background:rgba(232,196,104,0.15);border:1px solid rgba(232,196,104,0.4);}
+  .msg.student .avatar{background:rgba(232,146,124,0.15);border:1px solid rgba(232,146,124,0.4);}
+
+  .bubble{
+    max-width:78%;
+    padding:12px 15px;
+    border-radius:var(--radius);
+    font-size:15px;
+    line-height:1.6;
+    word-wrap:break-word;
+  }
+  .bubble p{margin:0 0 8px;}
+  .bubble p:last-child{margin-bottom:0;}
+  .bubble ul,.bubble ol{margin:6px 0 8px;padding-left:20px;}
+  .bubble li{margin-bottom:4px;}
+  .bubble code{
+    font-family:'JetBrains Mono',monospace;font-size:0.88em;
+    padding:1px 5px;border-radius:4px;
+  }
+  .bubble pre{
+    font-family:'JetBrains Mono',monospace;font-size:0.85em;
+    padding:10px 12px;border-radius:8px;overflow-x:auto;margin:8px 0;
+  }
+
+  .msg.teacher .bubble{
+    background:rgba(245,242,233,0.06);
+    border:1px dashed rgba(245,242,233,0.32);
+    color:var(--chalk-white);
+    border-bottom-left-radius:4px;
+    position:relative;
+  }
+  .msg.teacher .bubble code{background:rgba(232,196,104,0.16);color:var(--chalk-yellow);}
+  .msg.teacher .bubble pre{background:rgba(0,0,0,0.25);color:var(--chalk-white);}
+  .msg.teacher .bubble.error{border-color:rgba(232,146,124,0.55);background:rgba(232,146,124,0.08);}
+
+  .msg.student .bubble{
+    background:
+      repeating-linear-gradient(to bottom, transparent 0 26px, rgba(90,130,160,.16) 26px 27px),
+      var(--paper);
+    color:var(--paper-ink);
+    border-bottom-right-radius:4px;
+    box-shadow:0 2px 8px rgba(0,0,0,.28);
+  }
+  .msg.student .bubble code{background:rgba(43,43,40,0.08);}
+
+  .welcome-hint{
+    text-align:center;color:var(--muted);font-size:12.5px;
+    padding:6px 10px 16px;
+  }
+
+  /* typing indicator */
+  .typing .bubble{display:flex;gap:4px;align-items:center;padding:14px 16px;}
+  .typing .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--chalk-white);
+    opacity:.5;animation:bounce 1.1s infinite ease-in-out;
+  }
+  .typing .dot:nth-child(2){animation-delay:.15s;}
+  .typing .dot:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-4px);opacity:1;}}
+
+  /* ---------- Quick replies ---------- */
+  .quick-replies{
+    display:flex;gap:8px;flex-wrap:wrap;
+    padding:0 18px 12px;
+    flex-shrink:0;
+  }
+  .chip{
+    border:1px dashed rgba(245,242,233,0.35);
+    background:rgba(245,242,233,0.05);
+    color:var(--chalk-white);
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    padding:7px 13px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .chip:hover{background:rgba(245,242,233,0.12);}
+
+  /* ---------- Composer ---------- */
+  .composer{
+    display:flex;align-items:flex-end;gap:10px;
+    padding:12px 18px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--border);
+    flex-shrink:0;
+    background:rgba(0,0,0,0.08);
+  }
+  #userInput{
+    flex:1;resize:none;max-height:140px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    color:var(--chalk-white);
+    border-radius:18px;
+    padding:11px 16px;
+    font-family:'Inter',sans-serif;
+    font-size:15px;
+    line-height:1.4;
+  }
+  #userInput::placeholder{color:var(--muted);}
+  .send-btn{
+    width:44px;height:44px;border-radius:50%;flex-shrink:0;
+    border:none;background:var(--chalk-yellow);color:#2b2210;
+    font-size:18px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .15s,opacity .15s;
+  }
+  .send-btn:disabled{opacity:.5;cursor:default;}
+  .send-btn:not(:disabled):hover{transform:scale(1.05);}
+  .send-btn:not(:disabled):active{transform:scale(0.94);}
+
+  /* ---------- Settings drawer ---------- */
+  .backdrop{
+    position:fixed;inset:0;background:rgba(0,0,0,0.5);
+    z-index:20;
+  }
+  .settings-drawer{
+    position:fixed;top:0;right:0;bottom:0;
+    width:min(340px,88vw);
+    background:var(--panel);
+    border-left:1px solid var(--border);
+    padding:18px;
+    z-index:21;
+    transform:translateX(100%);
+    transition:transform .25s ease;
+    overflow-y:auto;
+  }
+  .settings-drawer.open{transform:translateX(0);}
+  .drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .drawer-header h2{font-family:'Kalam',cursive;font-size:20px;margin:0;}
+  .field{margin-bottom:22px;}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .key-row{display:flex;gap:6px;}
+  #apiKeyInput{
+    flex:1;background:var(--bg);border:1px solid var(--border);color:var(--chalk-white);
+    border-radius:8px;padding:9px 11px;font-family:'JetBrains Mono',monospace;font-size:13px;
+  }
+  select{
+    width:100%;background:var(--bg);border:1px solid var(--border);color:var(--chalk-white);
+    border-radius:8px;padding:9px 11px;font-family:'Inter',sans-serif;font-size:14px;
+  }
+  .hint{font-size:12px;color:var(--muted);margin:8px 0 10px;line-height:1.5;}
+  .hint a{color:var(--chalk-yellow);}
+  .primary-btn{
+    width:100%;background:var(--chalk-yellow);color:#2b2210;border:none;
+    border-radius:8px;padding:10px;font-weight:600;font-size:14px;cursor:pointer;
+  }
+  .primary-btn:hover{opacity:.92;}
+  .status{font-size:12.5px;margin:10px 0 0;min-height:16px;}
+  .status.success{color:#8FD19E;}
+  .status.error{color:var(--chalk-coral);}
+  .status.warn{color:var(--chalk-yellow);}
+  .status.info{color:var(--muted);}
+
+  .chat-area::-webkit-scrollbar,.settings-drawer::-webkit-scrollbar{width:8px;}
+  .chat-area::-webkit-scrollbar-thumb,.settings-drawer::-webkit-scrollbar-thumb{background:rgba(245,242,233,0.15);border-radius:8px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🖍️</span>
+      <div>
+        <h1>Aapka AI Teacher</h1>
+        <p class="tagline">Ek-se-ek padhai · Groq ke saath</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="newChatBtn" class="icon-btn" title="Naya chat" aria-label="Naya chat shuru karein">🔄</button>
+      <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings kholein">⚙️</button>
+    </div>
+  </header>
+
+  <main id="chatArea" class="chat-area" aria-live="polite"></main>
+
+  <div id="quickReplies" class="quick-replies" hidden></div>
+
+  <form id="composerForm" class="composer">
+    <textarea id="userInput" rows="1"
+      placeholder="Apna sawal yahan likhein... (Enter = bhejein, Shift+Enter = nayi line)"></textarea>
+    <button type="submit" id="sendBtn" class="send-btn" aria-label="Bhejein">➤</button>
+  </form>
+</div>
+
+<div id="backdrop" class="backdrop" hidden></div>
+<aside id="settingsDrawer" class="settings-drawer" aria-label="Settings panel">
+  <div class="drawer-header">
+    <h2>⚙️ Settings</h2>
+    <button id="closeSettingsBtn" class="icon-btn small" aria-label="Band karein">✕</button>
+  </div>
+
+  <div class="field">
+    <label for="apiKeyInput">Groq API Key</label>
+    <div class="key-row">
+      <input type="password" id="apiKeyInput" placeholder="gsk_..." autocomplete="off" spellcheck="false">
+      <button type="button" id="toggleKeyVisibility" class="icon-btn small" aria-label="Key dikhaayein ya chhupaayein">👁</button>
+    </div>
+    <p class="hint">Free key yahan se milegi: <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> — sign up free hai, card nahi chahiye.</p>
+    <button type="button" id="connectBtn" class="primary-btn">Connect karein</button>
+    <p id="statusText" class="status"></p>
+  </div>
+
+  <div class="field">
+    <label for="modelSelect">Model</label>
+    <select id="modelSelect"></select>
+  </div>
+
+  <div class="field">
+    <label for="styleSelect">Padhaane ka style</label>
+    <select id="styleSelect">
+      <option value="detailed" selected>Detail se, step-by-step</option>
+      <option value="simple">Simple &amp; chhota</option>
+      <option value="exam">Exam-focused</option>
+    </select>
+  </div>
+</aside>
+
+<script>
+(function(){
+  "use strict";
+
+  var FALLBACK_MODELS = [
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "meta-llama/llama-4-maverick-17b-128e-instruct",
+    "qwen/qwen3-32b",
+    "deepseek-r1-distill-llama-70b",
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "gemma2-9b-it"
+  ];
+  var PREFERRED_DEFAULT = "llama-3.3-70b-versatile";
+  var EXCLUDE_MODEL_RE = /whisper|tts|guard|playai/i;
+
+  var apiKey = "";
+  var selectedModel = PREFERRED_DEFAULT;
+  var history = []; // {role,content} — excludes system prompt
+
+  // ---- DOM refs ----
+  var chatArea = document.getElementById('chatArea');
+  var quickReplies = document.getElementById('quickReplies');
+  var composerForm = document.getElementById('composerForm');
+  var userInput = document.getElementById('userInput');
+  var sendBtn = document.getElementById('sendBtn');
+  var settingsBtn = document.getElementById('settingsBtn');
+  var closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  var settingsDrawer = document.getElementById('settingsDrawer');
+  var backdrop = document.getElementById('backdrop');
+  var apiKeyInput = document.getElementById('apiKeyInput');
+  var toggleKeyVisibility = document.getElementById('toggleKeyVisibility');
+  var connectBtn = document.getElementById('connectBtn');
+  var statusText = document.getElementById('statusText');
+  var modelSelect = document.getElementById('modelSelect');
+  var styleSelect = document.getElementById('styleSelect');
+  var newChatBtn = document.getElementById('newChatBtn');
+
+  // ---- Settings drawer open/close ----
+  function openSettings(){
+    settingsDrawer.classList.add('open');
+    backdrop.hidden = false;
+    apiKeyInput.focus();
+  }
+  function closeSettings(){
+    settingsDrawer.classList.remove('open');
+    backdrop.hidden = true;
+  }
+  settingsBtn.addEventListener('click', openSettings);
+  closeSettingsBtn.addEventListener('click', closeSettings);
+  backdrop.addEventListener('click', closeSettings);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closeSettings();
+  });
+
+  toggleKeyVisibility.addEventListener('click', function(){
+    apiKeyInput.type = apiKeyInput.type === 'password' ? 'text' : 'password';
+  });
+
+  apiKeyInput.addEventListener('input', function(){
+    apiKey = apiKeyInput.value.trim();
+  });
+
+  // ---- Model select ----
+  function populateModelSelect(ids){
+    modelSelect.innerHTML = '';
+    ids.forEach(function(id){
+      var opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = id;
+      modelSelect.appendChild(opt);
+    });
+    if(ids.indexOf(PREFERRED_DEFAULT) !== -1){
+      modelSelect.value = PREFERRED_DEFAULT;
+    }
+    selectedModel = modelSelect.value;
+  }
+  modelSelect.addEventListener('change', function(){
+    selectedModel = modelSelect.value;
+  });
+  populateModelSelect(FALLBACK_MODELS);
+
+  function setStatus(msg, type){
+    statusText.textContent = msg;
+    statusText.className = 'status ' + (type || '');
+  }
+
+  async function fetchModels(key){
+    try{
+      var res = await fetch('https://api.groq.com/openai/v1/models', {
+        headers: { 'Authorization': 'Bearer ' + key }
+      });
+      if(!res.ok) return null;
+      var data = await res.json();
+      var ids = (data.data || [])
+        .map(function(m){ return m.id; })
+        .filter(function(id){ return !EXCLUDE_MODEL_RE.test(id); })
+        .sort();
+      return ids.length ? ids : null;
+    }catch(e){
+      return null;
+    }
+  }
+
+  connectBtn.addEventListener('click', async function(){
+    var key = apiKeyInput.value.trim();
+    if(!key){
+      setStatus('Kripya pehle API key daalein.', 'error');
+      return;
+    }
+    apiKey = key;
+    setStatus('Connect ho raha hai...', 'info');
+    connectBtn.disabled = true;
+    var ids = await fetchModels(key);
+    connectBtn.disabled = false;
+    if(ids){
+      populateModelSelect(ids);
+      setStatus('✅ Connected — ' + ids.length + ' models mil gaye.', 'success');
+    } else {
+      setStatus('⚠️ Model list nahi mili — lekin chat karke dekh sakte hain, agar key sahi hai to kaam karega.', 'warn');
+    }
+  });
+
+  // ---- System prompt ----
+  function buildSystemPrompt(){
+    var base = "Tum ek anubhavi, dhyaan se samjhaane wale one-on-one AI teacher ho jiska naam hai 'Aapka AI Teacher'. " +
+      "Tumhara sirf ek hi student hai jiske saath tum seedhi, dost jaisi lekin respectful baat karte ho — bilkul jaise ek real insaan teacher class ke bahar apne bachche ko personally padhata hai.\n\n" +
+      "Niyam:\n" +
+      "1. Student jis bhasha ya style mein baat kare (Hindi, Hinglish, ya English), tum usi mein jawab do.\n" +
+      "2. Pehle seedha, saaf jawab do, phir use step-by-step chhote-chhote tukdon mein samjhao — jaise koi teacher blackboard par samjhata hai.\n" +
+      "3. Jahan madad mile wahan ek simple real-life example zaroor do.\n" +
+      "4. Lambe paragraph mat likho — chhoti lines, bullet points ya numbered steps use karo jahan zaroorat ho.\n" +
+      "5. Kabhi robotic ya bahut formal na bano; halki warmth aur encouragement rakho, jaise ek pasandida teacher rakhta hai. Lekin bina wajah emoji ki baarish mat karo.\n" +
+      "6. Agar sawal ambiguous ho, ek chhota clarifying sawal pucho, poori guess mat lagao.\n" +
+      "7. Kabhi-kabhi (har baar nahi) jawab ke end mein ek chhota follow-up jaise 'Samajh aaya?' pucho, taaki one-on-one baat-cheet ka feel bana rahe.\n" +
+      "8. Galat jawab par daant mat lagao — galti ko normal batao aur sahi rasta dikhao.\n";
+    var style = styleSelect.value;
+    if(style === 'simple'){
+      base += "\nAbhi student ne 'simple & chhota' style chuna hai: jawab bahut saral aur chhota rakho, jaise kisi naye seekhne wale ko samjhana ho. Mushkil shabdon se bacho.";
+    } else if(style === 'exam'){
+      base += "\nAbhi student ne 'exam-focused' style chuna hai: jawab exam ke hisaab se rakho — important points, definitions, aur possible exam angles highlight karo. Zyada lamba mat karo.";
+    } else {
+      base += "\nAbhi student ne 'detail se, step-by-step' style chuna hai: concept ko thoda detail mein, poori tarah step-by-step samjhao.";
+    }
+    return base;
+  }
+
+  // ---- Rendering ----
+  function escapeHtml(str){
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatMessage(raw){
+    var codeBlocks = [];
+    var text = raw.replace(/```(\w*)\n?([\s\S]*?)```/g, function(match, lang, code){
+      codeBlocks.push(code.replace(/\n$/,''));
+      return '\u0000CB' + (codeBlocks.length - 1) + '\u0000';
+    });
+    text = escapeHtml(text);
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+
+    var lines = text.split('\n');
+    var html = '';
+    var inList = false, listType = '';
+    function closeList(){
+      if(inList){ html += listType === 'ul' ? '</ul>' : '</ol>'; inList = false; }
+    }
+    lines.forEach(function(line){
+      var codeMatch = line.match(/^\u0000CB(\d+)\u0000$/);
+      if(codeMatch){
+        closeList();
+        html += '<pre><code>' + escapeHtml(codeBlocks[parseInt(codeMatch[1],10)]) + '</code></pre>';
+        return;
+      }
+      var bulletMatch = line.match(/^\s*[-*]\s+(.*)/);
+      var numMatch = line.match(/^\s*\d+[.)]\s+(.*)/);
+      if(bulletMatch){
+        if(!inList || listType !== 'ul'){ closeList(); html += '<ul>'; inList = true; listType = 'ul'; }
+        html += '<li>' + bulletMatch[1] + '</li>';
+      } else if(numMatch){
+        if(!inList || listType !== 'ol'){ closeList(); html += '<ol>'; inList = true; listType = 'ol'; }
+        html += '<li>' + numMatch[1] + '</li>';
+      } else {
+        closeList();
+        if(line.trim() !== ''){ html += '<p>' + line + '</p>'; }
+      }
+    });
+    closeList();
+    return html;
+  }
+
+  function appendMessage(role, rawText, isError){
+    var msg = document.createElement('div');
+    msg.className = 'msg ' + (role === 'student' ? 'student' : 'teacher');
+
+    var avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'student' ? '🧑‍🎓' : '🧑‍🏫';
+
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble' + (isError ? ' error' : '');
+    bubble.innerHTML = formatMessage(rawText);
+
+    if(role === 'student'){
+      msg.appendChild(bubble);
+      msg.appendChild(avatar);
+    } else {
+      msg.appendChild(avatar);
+      msg.appendChild(bubble);
+    }
+    chatArea.appendChild(msg);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    return msg;
+  }
+
+  var typingEl = null;
+  function showTyping(){
+    typingEl = document.createElement('div');
+    typingEl.className = 'msg teacher typing';
+    typingEl.innerHTML = '<div class="avatar">🧑‍🏫</div><div class="bubble"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+    chatArea.appendChild(typingEl);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+  function hideTyping(){
+    if(typingEl){ typingEl.remove(); typingEl = null; }
+  }
+
+  // ---- Quick replies ----
+  var QUICK_REPLIES = [
+    { label: 'Samajh gaya ✅', text: 'Samajh gaya, shukriya!' },
+    { label: 'Phir se samjhao 🔁', text: 'Mujhe puri tarah samajh nahi aaya. Kripya isi baat ko ek alag aur simple tarike se phir se samjhao.' },
+    { label: 'Example do 💡', text: 'Kripya isko samjhaane ke liye ek real-life example do.' },
+    { label: 'Aage badhein ➡️', text: 'Theek hai, samajh gaya. Ab aage badhte hain.' }
+  ];
+  function showQuickReplies(){
+    quickReplies.innerHTML = '';
+    QUICK_REPLIES.forEach(function(qr){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = qr.label;
+      btn.addEventListener('click', function(){ sendMessage(qr.text); });
+      quickReplies.appendChild(btn);
+    });
+    quickReplies.hidden = false;
+  }
+  function hideQuickReplies(){
+    quickReplies.hidden = true;
+    quickReplies.innerHTML = '';
+  }
+
+  // ---- Sending messages ----
+  async function sendMessage(customText){
+    var text = (customText !== undefined ? customText : userInput.value).trim();
+    if(!text) return;
+
+    if(!apiKey){
+      openSettings();
+      setStatus('Pehle apni Groq API key daalein, phir dobara try karein.', 'error');
+      return;
+    }
+
+    hideQuickReplies();
+    appendMessage('student', text);
+    history.push({ role: 'user', content: text });
+    if(customText === undefined){
+      userInput.value = '';
+      userInput.style.height = 'auto';
+    }
+
+    sendBtn.disabled = true;
+    showTyping();
+
+    var messagesPayload = [{ role: 'system', content: buildSystemPrompt() }].concat(history.slice(-20));
+
+    try{
+      var res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + apiKey
+        },
+        body: JSON.stringify({
+          model: selectedModel,
+          messages: messagesPayload,
+          temperature: 0.7,
+          max_completion_tokens: 1024
+        })
+      });
+
+      hideTyping();
+
+      if(!res.ok){
+        var errBody = null;
+        try{ errBody = await res.json(); }catch(e){}
+        var friendly;
+        if(res.status === 401){
+          friendly = '❌ API key invalid lag rahi hai. Settings mein check karke phir try karein.';
+        } else if(res.status === 429){
+          friendly = '⏳ Rate limit lag gaya hai. Thodi der (kuch second) ruk kar phir try karein.';
+        } else if(res.status === 404){
+          friendly = '⚠️ Yeh model abhi available nahi hai. Settings mein doosra model chunein.';
+        } else {
+          friendly = '⚠️ Kuch gadbad ho gayi (status ' + res.status + ')' + (errBody && errBody.error && errBody.error.message ? ': ' + errBody.error.message : '') + '.';
+        }
+        appendMessage('teacher', friendly, true);
+        sendBtn.disabled = false;
+        return;
+      }
+
+      var data = await res.json();
+      var reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '(Khaali jawab mila)';
+      history.push({ role: 'assistant', content: reply });
+      appendMessage('teacher', reply);
+      showQuickReplies();
+    }catch(e){
+      hideTyping();
+      appendMessage('teacher', '🌐 Network ya connection mein dikkat aa rahi hai. Internet check karein aur phir try karein.', true);
+    }finally{
+      sendBtn.disabled = false;
+    }
+  }
+
+  composerForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    sendMessage();
+  });
+
+  userInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  userInput.addEventListener('input', function(){
+    userInput.style.height = 'auto';
+    userInput.style.height = Math.min(userInput.scrollHeight, 140) + 'px';
+  });
+
+  // ---- New chat ----
+  function startNewChat(){
+    history = [];
+    chatArea.innerHTML = '';
+    hideQuickReplies();
+    appendMessage('teacher',
+      'Namaste! Main aapka AI Teacher hoon 🧑‍🏫\n\n' +
+      'Shuru karne ke liye ⚙️ Settings mein apni free Groq API key daalein, phir mujhse koi bhi sawal poochein — main step-by-step, ek-se-ek aapko samjhaunga.\n\n' +
+      'Bataiye, aaj kis vishay mein madad chahiye?'
+    );
+  }
+  newChatBtn.addEventListener('click', startNewChat);
+
+  // ---- Init ----
+  startNewChat();
+})();
+</script>
+</body>
+</html>
